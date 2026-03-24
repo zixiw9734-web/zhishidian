@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发展对象考试 - 知识点背诵</title>
+    <style>
+        :root {
+            --primary-red: #DA251D;    
+            --primary-gold: #D4AF37;   
+            --bg-color: #F4F7F9;       
+            --sidebar-bg: #FFFFFF;     
+            --card-bg: #FFFFFF;        
+            --text-main: #2C3E50;      
+            --text-desc: #34495E;      
+            --border-color: #E2E8F0;
+            --success-color: #38A169;  
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* 左侧固定目录栏 */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 12px rgba(0,0,0,0.04);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #FAFAFA;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-desc);
+            font-weight: bold;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #FF6B6B, var(--primary-red));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .toc-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px 0;
+        }
+
+        .toc-item {
+            padding: 14px 20px;
+            display: block;
+            color: var(--text-desc);
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.4;
+        }
+
+        .toc-item:hover {
+            background-color: #F8F9FA;
+            color: var(--primary-red);
+        }
+
+        .toc-item.active {
+            background-color: rgba(218, 37, 29, 0.05);
+            color: var(--primary-red);
+            border-left-color: var(--primary-red);
+            font-weight: bold;
+        }
+
+        /* 右侧主内容区 */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 30px 40px;
+            scroll-behavior: smooth;
+        }
+
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        .chapter-title {
+            font-size: 24px;
+            color: var(--primary-gold);
+            margin: 50px 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+            font-weight: bold;
+        }
+
+        .chapter-title:first-child {
+            margin-top: 0;
+        }
+
+        /* 知识卡片 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 4px solid var(--primary-red);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .card.mastered {
+            border-left-color: #CBD5E0;
+            background-color: #F8FAFC;
+            box-shadow: none;
+        }
+
+        .card-header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            cursor: pointer;
+            gap: 15px;
+        }
+
+        /* 极简打勾选框 */
+        .check-circle {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #CBD5E0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            margin-top: 2px;
+        }
+
+        .check-circle:hover {
+            border-color: var(--primary-red);
+        }
+
+        .card.mastered .check-circle {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .check-circle svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: white;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .card.mastered .check-circle svg {
+            opacity: 1;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.6;
+            flex-grow: 1;
+            color: var(--text-main);
+            transition: color 0.3s;
+        }
+
+        .card.mastered .question-text {
+            color: #A0AEC0;
+            font-weight: normal;
+        }
+
+        .toggle-arrow {
+            font-size: 14px;
+            color: #A0AEC0;
+            transition: transform 0.3s ease;
+            margin-top: 4px;
+        }
+
+        .card.open .toggle-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* 答案区 */
+        .card-body {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            background-color: #FAFAFA;
+        }
+
+        .card.open .card-body {
+            max-height: 5000px; /* 保证十四个坚持等长内容不被截断 */
+            opacity: 1;
+            padding: 20px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .answer-text {
+            color: var(--text-desc);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* 填空题高亮（真实还原你的黄色背景标注） */
+        .highlight {
+            color: var(--primary-red);
+            font-weight: bold;
+            background-color: rgba(218, 37, 29, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border-bottom: 2px solid rgba(218, 37, 29, 0.3);
+            margin: 0 2px;
+        }
+
+        .list-block {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .list-block li {
+            margin-bottom: 8px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .toc-list { display: flex; overflow-x: auto; padding: 10px; height: 65px; }
+            .toc-item { padding: 8px 15px; border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+            .toc-item.active { border-left: none; border-bottom-color: var(--primary-red); }
+            .main-content { padding: 20px 15px; }
+            .sidebar-header { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 左侧侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>党校综合考点库<br>(全覆盖版)</h2>
+            <div class="progress-wrapper">
+                <div class="progress-info">
+                    <span>背诵进度</span>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+        <div class="toc-list" id="tocList">
+            <!-- JS 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 右侧内容区 -->
+    <div class="main-content" id="mainContent">
+        <div class="content-wrapper">
+
+            <!-- 第一章：核心精神与新论断 -->
+            <div class="chapter" id="chapter-1">
+                <div class="chapter-title">一、 核心精神与新时代论断</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">全党全国人民的中心任务是什么？</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">团结带领全国各族人民<span class="highlight">全面建成社会主义现代化强国</span>、实现第二个百年奋斗目标、以<span class="highlight">中国式现代化全面推进中华民族伟大复兴</span>。</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">新时代的“三个务必”与“三件大事”</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>三个务必：</strong><span class="highlight">务必不忘初心、牢记使命，务必谦虚谨慎、艰苦奋斗，务必敢于斗争、善于斗争</span>。<br><br>
+                            <strong>三件大事：</strong><span class="highlight">一是迎来中国共产党成立一百周年，二是中国特色社会主义进入新时代，三是完成脱贫攻坚、全面建成小康社会的历史任务，实现第一个百年奋斗目标</span>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">五史、六个坚持、四个问</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>五史：</strong><span class="highlight">党史、新中国史、改革开放史、社会主义发展史、中华民族发展史</span>。<br><br>
+                            <strong>六个坚持：</strong><span class="highlight">坚持人民至上，坚持问题导向，坚持系统观念，坚持守正创新，坚持自信自立，坚持胸怀天下</span>。<br><br>
+                            <strong>四问：</strong>世界之问、中国之问、时代之问、人民之问。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">中国式现代化的特色与两步走战略</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>特色：</strong><span class="highlight">人口规模巨大的现代化、物质文明和精神文明相协调的现代化、走和平发展道路的现代化、人与自然和谐共生的现代化、全体人民共同富裕的现代化</span>。<br><br>
+                            <strong>两步走：</strong>第一阶段：<span class="highlight">从2020年到2035年，在全面建成小康社会的基础上，再奋斗十五年，基本实现社会主义现代化</span>。第二阶段：<span class="highlight">从2035年到本世纪中叶，在基本实现现代化的基础上，再奋斗十五年，把我国建成富强民主文明和谐美丽的社会主义现代化强国</span>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">“两个结合”、“两个维护”与伟大建党精神</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>两个结合：</strong>把马克思主义基本原理同<span class="highlight">中国具体实际、中国优秀传统文化相结合</span>。<br>
+                            <strong>两个维护：</strong>坚决维护<span class="highlight">习近平总书记党中央的核心、全党的核心地位</span>，坚决维护党中央权威和集中统一领导。<br>
+                            <strong>伟大建党精神：</strong><span class="highlight">坚持真理、坚守理想，践行初心、担当使命，不怕牺牲、英勇斗争，对党忠诚、不负人民</span>。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二章：党的基本知识 -->
+            <div class="chapter" id="chapter-2">
+                <div class="chapter-title">二、 党的基本知识与路线</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">中国共产党的性质与行动指南</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>性质：</strong>中国共产党是<span class="highlight">中国工人阶级的先锋队</span>，是<span class="highlight">中国人民和中华民族的先锋队</span>，是中国特色社会主义事业的<span class="highlight">领导核心</span>，代表中国先进生产力的发展要求，代表中国先进文化的前进方向，代表<span class="highlight">中国最广大人民的根本利益</span>。<br><br>
+                            <strong>行动指南：</strong>马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">社会主要矛盾与根本任务</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>主要矛盾：</strong>现阶段我国社会的主要矛盾是<span class="highlight">人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾</span>。<br><br>
+                            <strong>根本任务：</strong>进一步解放生产力，发展生产力，逐步实现社会主义现代化。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">基本路线、五位一体与四个全面</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>基本路线：</strong><span class="highlight">领导和团结全国各族人民，以经济建设为中心，坚持四项基本原则，坚持改革开放，自力更生，艰苦创业，为把我国建设成为一个富强民主文明和谐美丽的社会主义现代化强国而奋斗。</span><br><br>
+                            <strong>五位一体：</strong>经济建设、政治建设、文化建设、社会建设、生态文明建设。<br>
+                            <strong>四个全面：</strong><span class="highlight">全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党。</span>(注：资料中旧表述为全面建成小康社会，背诵时留意最新表述)。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">党的宗旨、四大考验、四大危险</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>宗旨：</strong><span class="highlight">全心全意为人民服务</span>。<br>
+                            <strong>最大政治优势：</strong>密切联系群众。<strong>执政后的最大危险：</strong>脱离群众。<br>
+                            <strong>四大考验：</strong><span class="highlight">执政考验，改革开放考验，市场经济考验，外部环境考验</span>。<br>
+                            <strong>四大危险：</strong><span class="highlight">精神懈怠危险，能力不足危险，脱离群众危险，消极腐败危险</span>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">三大作风与三大法宝</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>三大作风：</strong><span class="highlight">理论联系实际，密切联系群众，批评与自我批评</span>。<br>
+                            <strong>三大法宝：</strong><span class="highlight">统一战线，武装斗争，党的建设</span>。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三章：八个明确与十四个坚持 -->
+            <div class="chapter" id="chapter-3">
+                <div class="chapter-title">三、 “八个明确”与“十四个坚持”</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">习近平新时代中国特色社会主义思想的“八个明确”</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <ul class="list-block">
+                                <li>1. 明确总任务是实现社会主义现代化和中华民族伟大复兴...</li>
+                                <li>2. 明确新时代我国社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。</li>
+                                <li>3. 明确总体布局是“五位一体”、战略布局是“四个全面”。</li>
+                                <li>4. 明确全面深化改革总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。</li>
+                                <li>5. 明确全面推进依法治国总目标是建设中国特色社会主义法治体系、建设社会主义法治国家。</li>
+                                <li>6. 明确党在新时代的强军目标。</li>
+                                <li>7. 明确大国外交要推动构建新型国际关系，推动构建人类命运共同体。</li>
+                                <li>8. 明确<span class="highlight">中国特色社会主义最本质的特征是中国共产党领导，中国特色社会主义制度的最大优势是中国共产党领导</span>。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">基本方略：“十四个坚持”</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <ul class="list-block">
+                                <li>(一) 坚持党对一切工作的领导。</li>
+                                <li>(二) 坚持以人民为中心。</li>
+                                <li>(三) 坚持全面深化改革。</li>
+                                <li>(四) 坚持新发展理念 (创新、协调、绿色、开放、共享)。</li>
+                                <li>(五) 坚持人民当家作主。</li>
+                                <li>(六) 坚持全面依法治国 (<span class="highlight">依法治国是中国特色社会主义的本质要求和重要保障</span>)。</li>
+                                <li>(七) 坚持社会主义核心价值体系。</li>
+                                <li>(八) 坚持在发展中保障和改善民生 (<span class="highlight">增进民生福祉是发展的根本目的</span>)。</li>
+                                <li>(九) 坚持人与自然和谐共生。</li>
+                                <li>(十) 坚持总体国家安全观 (<span class="highlight">必须坚持国家利益至上，维护国家主权、安全、发展利益</span>)。</li>
+                                <li>(十一) 坚持党对人民军队的绝对领导。</li>
+                                <li>(十二) 坚持“一国两制”和推进祖国统一。</li>
+                                <li>(十三) 坚持推动构建人类命运共同体。</li>
+                                <li>(十四) 坚持全面从严治党 (<span class="highlight">必须以党章为根本遵循，把党的政治建设摆在首位</span>)。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第四章：常考理论名词汇总 -->
+            <div class="chapter" id="chapter-4">
+                <div class="chapter-title">四、 常考理论名词汇总</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">四个意识、四个自信、四有合格党员</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>四个意识：</strong>政治意识、大局意识、核心意识、看齐意识。<br>
+                            <strong>四个自信：</strong><span class="highlight">道路自信、理论自信、制度自信、文化自信</span>。<br>
+                            <strong>四讲四有合格党员：</strong>讲<span class="highlight">政治</span>有信念，讲规矩有<span class="highlight">纪律</span>，讲<span class="highlight">道德</span>有品行，讲奉献有<span class="highlight">作为</span>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">好干部标准、三严三实与五种思维</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>好干部五条标准：</strong>信念坚定、为民服务、勤政务实、<span class="highlight">敢于担当</span>、<span class="highlight">清正廉洁</span>。<br>
+                            <strong>三严三实：</strong><span class="highlight">严以修身、严以用权、严以律己；谋事要实、创业要实、做人要实</span>。<br>
+                            <strong>五种思维方式：</strong>战略思维、历史思维、辩证思维、创新思维、底线思维。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">四个伟大与动力资源论述</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>四个伟大：</strong><span class="highlight">进行伟大斗争、建设伟大工程、推进伟大事业、实现伟大梦想</span>。<br>
+                            <strong>重要论断：</strong><span class="highlight">科技</span>是第一生产力，<span class="highlight">创新</span>是引领发展的第一动力，<span class="highlight">人才</span>是第一资源。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第五章：党的建设与组织制度 -->
+            <div class="chapter" id="chapter-5">
+                <div class="chapter-title">五、 党的建设与组织制度</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">党的纪律处分与六大纪律</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>对党员的纪律处分：</strong><span class="highlight">警告、严重警告、撤销党内职务、留党察看、开除党籍</span>。<br>
+                            <strong>六大纪律：</strong><span class="highlight">政治纪律</span>（最核心）、<span class="highlight">组织纪律、廉洁纪律、群众纪律、工作纪律、生活纪律</span>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">组织原则与“三重一大”</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>根本组织制度和领导制度：</strong><span class="highlight">民主集中制</span>。<br>
+                            <strong>最高领导机关：</strong><span class="highlight">党的全国代表大会和它所产生的中央委员会</span>。<br>
+                            <strong>三重一大：</strong>重大问题决策、重要<span class="highlight">干部任免</span>、重大项目投资决策、大额<span class="highlight">资金使用</span>，必须经<span class="highlight">集体讨论</span>作出决定。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">入党与党员身份规定</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            发展党员必须把<span class="highlight">政治标准</span>放在首位。延长预备党员预备期，<span class="highlight">不得超过一年</span>。<br>
+                            预备党员的预备期从<span class="highlight">支部大会通过他为预备党员之日</span>算起；党龄从<span class="highlight">预备期满转为正式党员之日</span>算起。<br>
+                            凡是有正式党员<span class="highlight">3</span>人以上的，都应当成立党的基层组织。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第六章：党员的八项义务与权利 -->
+            <div class="chapter" id="chapter-6">
+                <div class="chapter-title">六、 党员的义务与权利 (重点背诵)</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">党员必须履行的八项义务</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <ul class="list-block">
+                                <li>1. 认真学习马克思列宁主义、毛泽东思想... 努力提高为人民服务的本领。</li>
+                                <li>2. 贯彻执行党的基本路线和各项方针、政策...起先锋模范作用。</li>
+                                <li>3. 坚持党和人民的利益高于一切，<span class="highlight">吃苦在前，享受在后，克己奉公，多做贡献</span>。</li>
+                                <li>4. 自觉遵守党的纪律和国家的法律，严格保守党和国家的秘密。</li>
+                                <li>5. 维护党的团结和统一，对党忠诚老实，言行一致。</li>
+                                <li>6. 切实开展批评和自我批评，勇于揭露和纠正工作中的缺点、错误，<span class="highlight">坚决同消极腐败现象作斗争</span>。</li>
+                                <li>7. 密切联系群众，向群众宣传党的主张。</li>
+                                <li>8. 发扬社会主义新风尚，提倡共产主义道德，<span class="highlight">为了保护国家和人民的利益，在一切困难和危险的时候挺身而出，英勇斗争，不怕牺牲</span>。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">党员享有的八项权利</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <ul class="list-block">
+                                <li>(一) 参加党的有关会议，阅读党的有关文件。</li>
+                                <li>(二) 在会议和报刊上，参加关于党的政策问题的讨论。</li>
+                                <li>(三) 对党的工作提出建议和倡议。</li>
+                                <li>(四) 有根据地批评党的任何组织和任何党员。</li>
+                                <li>(五) <span class="highlight">行使表决权、选举权，有被选举权</span>。</li>
+                                <li>(六) 在党组织讨论决定对党员的党纪处分时，<span class="highlight">有权参加和进行申辩</span>。</li>
+                                <li>(七) 对党的决议和政策如有不同意见，<span class="highlight">在坚决执行的前提下，可以声明保留</span>，并向上级提出。</li>
+                                <li>(八) 向党的上级组织直至中央提出请求、申诉和控告。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第七章：教育领域与专项讲话 -->
+            <div class="chapter" id="chapter-7">
+                <div class="chapter-title">七、 教育专项与重要论述补充</div>
+                
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">三全育人与四有好老师</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <strong>三全育人：</strong><span class="highlight">全员育人、全程育人、全方位育人</span>。<br>
+                            <strong>四有好老师：</strong>有<span class="highlight">理想信念</span>、有<span class="highlight">道德情操</span>、有<span class="highlight">扎实学识</span>、有<span class="highlight">仁爱之心</span>。<br>
+                            <strong>四个引路人：</strong>做学生锤炼品格的引路人、<span class="highlight">学习知识</span>的引路人、<span class="highlight">创新思维</span>的引路人、奉献祖国的引路人。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">高校思想政治工作的“四个统一”</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            坚持教书和<span class="highlight">育人</span>相统一，坚持言传和<span class="highlight">身教</span>相统一，坚持潜心问道和<span class="highlight">关注社会</span>相统一，坚持学术自由和<span class="highlight">学术规范</span>相统一。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" onclick="toggleCard(this)">
+                        <div class="check-circle" onclick="toggleMaster(event, this)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div class="question-text">党建引领及其他金句补充</div>
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="answer-text">
+                            <ul class="list-block">
+                                <li>把<span class="highlight">立德树人</span>的成效作为检验学校一切工作的根本标准。评价教师队伍素质的第一标准应该是<span class="highlight">师德师风</span>。</li>
+                                <li>教师不能只做传授书本知识的<span class="highlight">教书匠</span>，而要成为塑造学生品格、品行、品味的<span class="highlight">大先生</span>。</li>
+                                <li>我们党强身治病、保持肌体健康的锐利武器是<span class="highlight">批评和自我批评</span>。</li>
+                                <li>主题教育要把<span class="highlight">学习教育、调查研究、检视问题、整改落实</span>贯穿全过程。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 生成左侧目录
+        const tocList = document.getElementById('tocList');
+        const chapters = document.querySelectorAll('.chapter');
+        
+        chapters.forEach((chapter, index) => {
+            const titleText = chapter.querySelector('.chapter-title').innerText;
+            const link = document.createElement('a');
+            link.className = 'toc-item' + (index === 0 ? ' active' : '');
+            link.innerText = titleText; 
+            link.onclick = (e) => {
+                e.preventDefault();
+                // 点击滚动
+                document.getElementById('mainContent').scrollTo({
+                    top: chapter.offsetTop - 30,
+                    behavior: 'smooth'
+                });
+            };
+            tocList.appendChild(link);
+        });
+
+        // 滚动时高亮目录
+        const mainContent = document.getElementById('mainContent');
+        const tocItems = document.querySelectorAll('.toc-item');
+        
+        mainContent.addEventListener('scroll', () => {
+            let current = 0;
+            const scrollY = mainContent.scrollTop + 80; 
+            
+            chapters.forEach((chapter, index) => {
+                if (chapter.offsetTop <= scrollY) {
+                    current = index;
+                }
+            });
+            
+            tocItems.forEach(item => item.classList.remove('active'));
+            if(tocItems[current]) {
+                tocItems[current].classList.add('active');
+            }
+        });
+
+        // 初始进度条
+        updateProgress();
+
+        // 展开/折叠
+        function toggleCard(element) {
+            const card = element.closest('.card');
+            card.classList.toggle('open');
+        }
+
+        // 标记掌握
+        function toggleMaster(event, circleElement) {
+            event.stopPropagation();
+            
+            const card = circleElement.closest('.card');
+            const isMastered = card.classList.toggle('mastered');
+            
+            // 掌握后自动收起
+            if (isMastered) {
+                card.classList.remove('open');
+            }
+            
+            updateProgress();
+        }
+
+        // 进度计算
+        function updateProgress() {
+            const totalCards = document.querySelectorAll('.card').length;
+            const masteredCards = document.querySelectorAll('.card.mastered').length;
+            
+            let percentage = 0;
+            if (totalCards > 0) {
+                percentage = Math.round((masteredCards / totalCards) * 100);
+            }
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${masteredCards}/${totalCards} (${percentage}%)`;
+        }
+    </script>
+</body>
+</html>
